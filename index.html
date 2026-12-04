@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EU financial services regulation: by year and area</title>
+<style>
+:root {
+  color-scheme: light;
+  --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --axis:#c3c2b7; --border:rgba(11,11,11,.10); --wash:rgba(11,11,11,.05);
+  --s-apply:#2a78d6; --s-sched:#eb6834; --s-prop:#1baf7a;
+  --h0:#f0efec; --h1:#9ec5f4; --h2:#5598e7; --h3:#256abf; --h4:#104281;
+  --h1t:#0b0b0b; --h2t:#0b0b0b; --h3t:#fff; --h4t:#fff;
+  --sel:#0b0b0b;
+  --font:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page:#0d0d0d; --surface:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,.10); --wash:rgba(255,255,255,.06);
+    --s-apply:#3987e5; --s-sched:#d95926; --s-prop:#199e70;
+    --h0:#383835; --h1:#184f95; --h2:#256abf; --h3:#3987e5; --h4:#6da7ec;
+    --h1t:#fff; --h2t:#fff; --h3t:#fff; --h4t:#0b0b0b; --sel:#f0efec;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page:#0d0d0d; --surface:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --muted:#898781;
+  --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,.10); --wash:rgba(255,255,255,.06);
+  --s-apply:#3987e5; --s-sched:#d95926; --s-prop:#199e70;
+  --h0:#383835; --h1:#184f95; --h2:#256abf; --h3:#3987e5; --h4:#6da7ec;
+  --h1t:#fff; --h2t:#fff; --h3t:#fff; --h4t:#0b0b0b; --sel:#f0efec;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { margin:0; background:var(--page); color:var(--ink); font:14px/1.5 var(--font); -webkit-font-smoothing:antialiased; }
+button, select, input { font:inherit; color:inherit; }
+button { cursor:pointer; }
+:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } * { transition:none !important; } }
+
+/* top bar */
+.top { position:sticky; top:0; z-index:20; background:var(--page); border-bottom:1px solid var(--grid); }
+.top-in { max-width:1280px; margin:0 auto; padding:0 24px; height:52px; display:flex; align-items:center; gap:28px; }
+.brand { font-weight:650; letter-spacing:-.01em; margin-right:auto; }
+.top a.tab { color:var(--ink2); text-decoration:none; padding:15px 0 13px; border-bottom:2px solid transparent; font-weight:550; }
+.top a.tab:hover, .top a.tab.on { color:var(--ink); border-bottom-color:var(--ink); }
+.top a.tab .n { color:var(--ink2); font-weight:450; margin-left:6px; font-variant-numeric:tabular-nums; }
+.theme { background:none; border:1px solid var(--border); border-radius:6px; padding:4px 10px; color:var(--ink2); }
+.theme:hover { background:var(--wash); }
+
+main { max-width:1280px; margin:0 auto; padding:0 24px 64px; }
+.intro { padding:56px 0 8px; max-width:760px; }
+.intro h1 { font-size:40px; line-height:1.08; letter-spacing:-.025em; font-weight:650; margin:0 0 14px; }
+.intro p { color:var(--ink2); font-size:16px; margin:0; max-width:62ch; }
+.intro .how { margin-top:18px; font-size:13px; max-width:70ch; }
+
+section.part { padding-top:64px; }
+section.part + section.part { margin-top:48px; border-top:1px solid var(--axis); }
+.part-head { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:32px; align-items:end; margin-bottom:28px; }
+.part-head h2 { font-size:28px; letter-spacing:-.02em; line-height:1.15; margin:0; font-weight:650; }
+.part-head p { margin:0; color:var(--ink2); max-width:62ch; }
+@media (max-width:820px){ .part-head { grid-template-columns:1fr; gap:10px; } .intro h1{font-size:30px;} }
+
+/* KPI row: plain figures separated by hairlines, not cards */
+.kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-top:1px solid var(--grid); border-bottom:1px solid var(--grid); margin-bottom:32px; }
+.kpi { padding:16px 20px 16px 0; }
+.kpi + .kpi { padding-left:20px; border-left:1px solid var(--grid); }
+.kpi .v { font-size:34px; line-height:1.1; font-weight:600; letter-spacing:-.02em; }
+.kpi .l { color:var(--ink2); margin-top:2px; }
+.kpi .s { color:var(--ink2); font-size:12.5px; margin-top:6px; min-height:18px; }
+@media (max-width:820px){ .kpis{grid-template-columns:repeat(2,1fr);} .kpi:nth-child(3){border-left:0;padding-left:0;} .kpi:nth-child(n+3){border-top:1px solid var(--grid);} }
+
+/* route explainer (suppliers) */
+.routes { display:flex; gap:28px; flex-wrap:wrap; margin:-12px 0 28px; color:var(--ink2); font-size:13px; }
+.routes span { display:inline-flex; align-items:center; gap:8px; }
+.mk { width:10px; height:10px; border-radius:50%; background:var(--ink); display:inline-block; flex:none; }
+.mk.hollow { background:transparent; border:2px solid var(--ink); }
+
+/* figure */
+.figwrap { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:18px 18px 14px; margin-bottom:36px; }
+.fig-top { display:flex; flex-wrap:wrap; gap:10px 28px; align-items:center; margin-bottom:14px; }
+.fig-top h3 { margin:0 auto 0 0; font-size:15px; font-weight:600; }
+.legend { display:flex; flex-wrap:wrap; gap:6px 18px; color:var(--ink2); font-size:12.5px; }
+.legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; vertical-align:-1px; }
+.legend b { color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums; }
+.ramp { display:flex; align-items:center; gap:4px; color:var(--ink2); font-size:12.5px; }
+.ramp i { width:18px; height:12px; border-radius:2px; display:inline-block; }
+.scroll { overflow-x:auto; }
+.fig { --lw:208px; min-width:940px; position:relative; display:grid; grid-template-columns:var(--lw) repeat(15,minmax(0,1fr)); gap:2px; }
+.fig .lab { font-size:13px; color:var(--ink2); display:flex; align-items:center; padding-right:10px; background:none; border:0; text-align:left; border-radius:4px; }
+button.lab:hover { background:var(--wash); color:var(--ink); }
+.lab.on { color:var(--ink); font-weight:650; }
+.lab small { color:var(--ink2); margin-left:auto; padding-left:6px; font-variant-numeric:tabular-nums; font-size:12px; }
+.bars-lab { align-items:flex-end; padding-bottom:4px; font-size:12.5px; }
+.bcol { height:146px; display:flex; flex-direction:column; justify-content:flex-end; align-items:stretch; }
+.bt { text-align:center; font-size:12px; color:var(--ink2); font-variant-numeric:tabular-nums; height:18px; }
+.stack { display:flex; flex-direction:column-reverse; gap:2px; }
+.seg { border:0; padding:0; border-radius:0; display:block; width:100%; }
+.seg:last-child { border-radius:4px 4px 0 0; }
+.seg.apply { background:var(--s-apply); } .seg.sched { background:var(--s-sched); } .seg.prop { background:var(--s-prop); }
+.seg:hover { filter:brightness(1.12); }
+.yr { height:28px; display:flex; align-items:center; justify-content:center; font-size:12.5px; color:var(--ink2); background:none; border:0; border-top:1px solid var(--axis); border-radius:0; font-variant-numeric:tabular-nums; margin-top:4px; }
+button.yr:hover { color:var(--ink); background:var(--wash); }
+.yr.on { color:var(--ink); font-weight:700; box-shadow:inset 0 2px 0 var(--ink); }
+.yrlab { border-top:1px solid var(--axis); margin-top:4px; height:28px; }
+.cell { height:34px; border:0; border-radius:3px; font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; padding:0; }
+.cell.c0 { background:var(--h0); opacity:.55; cursor:default; color:transparent; }
+.cell.c1 { background:var(--h1); color:var(--h1t); } .cell.c2 { background:var(--h2); color:var(--h2t); }
+.cell.c3 { background:var(--h3); color:var(--h3t); } .cell.c4 { background:var(--h4); color:var(--h4t); }
+.cell.sel { outline:2px solid var(--sel); outline-offset:1px; }
+.cell.dim { opacity:.35; }
+.today { position:absolute; top:0; bottom:0; width:0; border-left:2px dashed var(--ink); pointer-events:none; left:calc(var(--lw) + (100% - var(--lw)) * var(--pos) - 1px); }
+.today span { position:absolute; top:-2px; left:6px; font-size:12px; font-weight:600; white-space:nowrap; background:var(--surface); padding:0 4px; }
+.fig-note { color:var(--ink2); font-size:12.5px; margin:10px 0 0; }
+
+/* filters + table */
+.reg-head { display:flex; align-items:baseline; gap:16px; margin-bottom:10px; }
+.reg-head h3 { margin:0; font-size:18px; font-weight:600; letter-spacing:-.01em; }
+.reg-head .cnt { color:var(--ink2); margin-right:auto; font-variant-numeric:tabular-nums; }
+.filters { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:12px 0; border-top:1px solid var(--grid); }
+.filters select, .filters input { background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:6px 10px; min-height:34px; }
+.filters input { min-width:210px; flex:1 1 210px; max-width:300px; }
+.reset { background:none; border:0; color:var(--ink2); text-decoration:underline; padding:6px; }
+.reset:hover { color:var(--ink); }
+.reset[disabled] { visibility:hidden; }
+.tablewrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; min-width:860px; }
+th { text-align:left; font-weight:600; font-size:12.5px; color:var(--ink2); padding:8px 12px 8px 0; border-bottom:1px solid var(--axis); white-space:nowrap; }
+th button { background:none; border:0; padding:0; font-weight:600; color:var(--ink2); }
+th button:hover { color:var(--ink); }
+td { padding:12px 12px 12px 0; border-bottom:1px solid var(--grid); vertical-align:top; }
+tr.main:hover td { background:var(--wash); }
+td.name { min-width:250px; }
+.name .tg { display:flex; align-items:flex-start; gap:8px; background:none; border:0; padding:0; text-align:left; font-weight:600; }
+.name .tg::before { content:"+"; flex:none; width:16px; color:var(--ink2); font-weight:500; }
+.name .tg[aria-expanded="true"]::before { content:"\2212"; }
+.ref { color:var(--ink2); font-size:12.5px; margin-left:24px; font-variant-numeric:tabular-nums; }
+tr.detail td { background:var(--wash); padding:12px 16px 14px 24px; border-bottom:1px solid var(--grid); }
+tr.detail p { margin:0 0 6px; max-width:78ch; } tr.detail p:last-child { margin:0; }
+tr.detail b { font-weight:600; }
+.date { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.st { display:inline-flex; align-items:center; gap:7px; white-space:nowrap; }
+.st i { width:10px; height:10px; border-radius:2px; display:inline-block; }
+.st.apply i { background:var(--s-apply); } .st.sched i { background:var(--s-sched); } .st.prop i { background:var(--s-prop); }
+.chip { display:inline-block; font-size:12px; border:1px solid var(--axis); border-radius:10px; padding:0 8px; margin:0 4px 4px 0; color:var(--ink2); white-space:nowrap; line-height:20px; }
+.chip.warn { border-style:dashed; color:var(--ink); }
+.lvl { display:flex; align-items:center; gap:8px; font-weight:550; margin-bottom:4px; white-space:nowrap; }
+.empty { padding:28px 0; color:var(--ink2); }
+.areatag { color:var(--ink2); }
+
+/* tooltip */
+#tip { position:fixed; z-index:50; pointer-events:none; background:var(--surface); color:var(--ink); border:1px solid var(--axis); border-radius:6px; padding:8px 10px; font-size:12.5px; max-width:300px; box-shadow:0 4px 14px rgba(0,0,0,.14); opacity:0; }
+#tip.on { opacity:1; }
+#tip b { display:block; margin-bottom:3px; }
+#tip ul { margin:0; padding-left:16px; } #tip li { margin:1px 0; }
+#tip .m { color:var(--ink2); }
+
+footer { margin-top:56px; padding-top:18px; border-top:1px solid var(--grid); color:var(--ink2); font-size:12.5px; max-width:90ch; }
+footer p { margin:0 0 8px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">EU financial services regulation</div>
+    <a class="tab on" href="#providers" data-tab="providers">Providers<span class="n" id="n-providers"></span></a>
+    <a class="tab" href="#suppliers" data-tab="suppliers">Suppliers<span class="n" id="n-suppliers"></span></a>
+    <button class="theme" id="theme" type="button" aria-label="Switch colour theme">Dark</button>
+  </div>
+</header>
+
+<main>
+  <div class="intro">
+    <h1>What applies to EU financial services, by year and by area</h1>
+    <p>One view for the firms that carry the regulatory obligations, and one for the suppliers who serve them. Each shows when a rule starts to apply and which area of regulation it sits in.</p>
+    <p class="how">Year is the date the main obligations start to apply, not the year of adoption. Rules that are still proposals show the year they are expected to apply. Click a cell, a year or an area to filter the register below it.</p>
+  </div>
+
+  <section class="part" id="providers" aria-labelledby="h-providers">
+    <div class="part-head">
+      <h2 id="h-providers">Financial services providers</h2>
+      <p>Banks, insurers, investment firms and asset managers, payment and e-money institutions, and crypto-asset service providers. These rules apply to the firm itself.</p>
+    </div>
+    <div data-mount="providers"></div>
+  </section>
+
+  <section class="part" id="suppliers" aria-labelledby="h-suppliers">
+    <div class="part-head">
+      <h2 id="h-suppliers">Suppliers to financial services providers</h2>
+      <p>ICT and cloud providers, software vendors, outsourced service providers, data and ratings providers, and payment and market infrastructure operators. A rule reaches a supplier in one of two ways.</p>
+    </div>
+    <div data-mount="suppliers"></div>
+  </section>
+
+  <footer>
+    <p><b>About this data.</b> The register is a curated reference compiled from EU legislation and supervisory guidance as it stood in mid-2026. Dates marked "est." or "Date may change" depend on legislative or supervisory decisions still open. Confirm against EUR-Lex and the relevant authority (EBA, EIOPA, ESMA, AMLA) before relying on any date.</p>
+    <p>The mapping of rules to provider types and supplier types is indicative. National transposition can change what applies in a given member state. This is a planning aid, not legal advice.</p>
+  </footer>
+</main>
+<div id="tip" role="tooltip"></div>
+
+<script>
+/* ---------- reference data ---------- */
+const AREAS = [
+  ['res','Operational resilience & cyber'],
+  ['pru','Prudential & resolution'],
+  ['con','Conduct & consumer'],
+  ['pmt','Payments & digital assets'],
+  ['fin','Financial crime'],
+  ['esg','Sustainability'],
+  ['dat','Data, AI & digital'],
+  ['mkt','Markets & funds']
+];
+const AREA = Object.fromEntries(AREAS);
+const WHO = { bank:'Banks', ins:'Insurers', inv:'Investment firms & asset managers', pay:'Payment & e-money institutions', cas:'Crypto-asset service providers' };
+const WHO_SHORT = { bank:'Banks', ins:'Insurers', inv:'Investment', pay:'Payments', cas:'Crypto' };
+const STYPE = { ICT:'ICT & cloud', SW:'Software & product vendors', BPO:'Outsourced services', DATA:'Data, analytics & ratings', INFRA:'Payment & market infrastructure' };
+const STATUS = { apply:'Applying', sched:'Scheduled', prop:'Proposed' };
+const ALL = 'bank ins inv pay cas';
+
+/* st: a = adopted law or guidance, p = proposal / under negotiation
+   sup: l = direct | contract, t = supplier types; sn = supplier note */
+const REGS = [
+/* ---- Operational resilience & cyber ---- */
+{ name:'DORA', ref:'Regulation (EU) 2022/2554', area:'res', date:'2025-01-17', st:'a', prov:ALL,
+  sum:'ICT risk management, incident reporting, resilience testing and third-party risk for almost all financial entities.',
+  sup:{l:'direct', t:'ICT SW BPO'}, sn:'Critical ICT third-party providers are overseen directly by the European Supervisory Authorities. Every other ICT provider is bound through the mandatory contract terms in Article 30.' },
+{ name:'DORA technical standards (RTS and ITS)', ref:'Delegated Regs (EU) 2024/1774, 2025/301, 2025/532; ITS (EU) 2024/2956', area:'res', date:'2025-01-17', st:'a', prov:ALL,
+  sum:'Detail on the ICT risk framework, incident classification and reporting, subcontracting, and the register of information on ICT arrangements.',
+  sup:{l:'contract', t:'ICT SW BPO'}, sn:'Providers feed the customer\'s register of information and must support the subcontracting chain rules in their contracts.' },
+{ name:'NIS2 Directive', ref:'Directive (EU) 2022/2555', area:'res', date:'2024-10-18', st:'a', prov:ALL,
+  sum:'Cybersecurity risk management and incident reporting for essential and important entities. DORA takes precedence for most financial entities.',
+  sup:{l:'direct', t:'ICT'}, sn:'Cloud, data centre, managed service and other digital infrastructure providers are in scope in their own right.', flag:'Applies through national laws that vary by member state' },
+{ name:'Cyber Resilience Act', ref:'Regulation (EU) 2024/2847', area:'res', date:'2027-12-11', st:'a', prov:'',
+  sum:'Cybersecurity requirements for products with digital elements. Vulnerability and incident reporting starts earlier, on 11 September 2026.',
+  sup:{l:'direct', t:'SW'}, sn:'Manufacturers, importers and distributors of software and connected products carry the obligations. Providers meet it as buyers.' },
+{ name:'ESA outsourcing guidelines', ref:'EBA/GL/2019/02; EIOPA cloud outsourcing GL; ESMA cloud outsourcing GL', area:'res', date:'2019-09-30', st:'a', prov:ALL,
+  sum:'Governance, due diligence, contract content and exit planning for outsourcing. DORA now covers the ICT part.',
+  sup:{l:'contract', t:'ICT BPO'}, sn:'Audit, access and termination rights have to be written into the outsourcing contract.' },
+
+/* ---- Prudential & resolution ---- */
+{ name:'CRR3 (Basel III final)', ref:'Regulation (EU) 2024/1623', area:'pru', date:'2025-01-01', st:'a', prov:'bank inv',
+  sum:'Revised capital requirements: credit risk, operational risk, the output floor and ESG risk disclosure.', sup:null },
+{ name:'CRD VI', ref:'Directive (EU) 2024/1619', area:'pru', date:'2026-01-11', st:'a', prov:'bank',
+  sum:'Governance, fit-and-proper rules, ESG risk plans and a harmonised regime for third-country branches (from January 2027).', sup:null },
+{ name:'Market risk rules (FRTB)', ref:'CRR3 Article 325 et seq.', area:'pru', date:'2027-01-01', st:'a', prov:'bank', flag:'Date has been postponed before',
+  sum:'Fundamental review of the trading book. The start has already been deferred once.', sup:null },
+{ name:'Output floor, final step', ref:'Regulation (EU) 2024/1623', area:'pru', date:'2030-01-01', st:'a', prov:'bank',
+  sum:'Internal-model capital must reach 72.5% of the standardised result. Phase-in runs 2025 to 2030.', sup:null },
+{ name:'Solvency II review and IRRD', ref:'Directives (EU) 2025/2 and 2025/1', area:'pru', date:'2027-01-30', st:'a', prov:'ins',
+  sum:'Updated solvency, proportionality and sustainability rules for insurers, plus a new recovery and resolution framework.', sup:null },
+{ name:'IFR and IFD', ref:'Regulation (EU) 2019/2033; Directive (EU) 2019/2034', area:'pru', date:'2021-06-26', st:'a', prov:'inv',
+  sum:'A separate prudential regime for investment firms, replacing the bank rules for most of them.', sup:null },
+{ name:'Crisis management and deposit insurance (CMDI)', ref:'Proposal amending BRRD, SRMR and DGSD', area:'pru', date:'2028-01-01', est:true, st:'p', prov:'bank',
+  sum:'Wider use of resolution for mid-sized banks and a harmonised deposit guarantee framework. Late-stage negotiation.', sup:null },
+
+/* ---- Conduct & consumer ---- */
+{ name:'MiFID II and MiFIR', ref:'Directive 2014/65/EU; Regulation (EU) 600/2014', area:'con', date:'2018-01-03', st:'a', prov:'bank inv',
+  sum:'Investor protection, best execution, transaction reporting and trading venue rules.',
+  sup:{l:'direct', t:'DATA INFRA'}, sn:'Approved publication arrangements, approved reporting mechanisms and trading venues are authorised under MiFID II themselves.' },
+{ name:'MiFIR and MiFID II review', ref:'Regulation (EU) 2024/791; Directive (EU) 2024/790', area:'con', date:'2025-09-29', st:'a', prov:'bank inv',
+  sum:'Consolidated tape for market data, tighter payment-for-order-flow and pre-trade transparency rules.',
+  sup:{l:'direct', t:'DATA'}, sn:'Consolidated tape providers and data reporting service providers fall under the new authorisation regime.' },
+{ name:'Insurance Distribution Directive', ref:'Directive (EU) 2016/97', area:'con', date:'2018-10-01', st:'a', prov:'ins',
+  sum:'Conduct, product oversight and information duties for insurance sales.', sup:null },
+{ name:'PRIIPs', ref:'Regulation (EU) 1286/2014', area:'con', date:'2018-01-01', st:'a', prov:'bank ins inv',
+  sum:'Key information documents for packaged retail and insurance-based investment products.',
+  sup:{l:'contract', t:'DATA'}, sn:'Performance-scenario and cost calculations are often bought in from data providers.' },
+{ name:'Retail Investment Strategy', ref:'Proposal COM(2023) 279', area:'con', date:'2028-01-01', est:true, st:'p', prov:'bank ins inv',
+  sum:'Value-for-money tests, inducement limits and clearer disclosure for retail investors. Still in negotiation.', sup:null },
+{ name:'Consumer Credit Directive 2', ref:'Directive (EU) 2023/2225', area:'con', date:'2026-11-20', st:'a', prov:'bank pay',
+  sum:'Wider scope, including buy-now-pay-later, with creditworthiness checks and advertising rules.',
+  sup:{l:'contract', t:'SW'}, sn:'Credit decision engines and customer journeys supplied to lenders must support the new checks and disclosures.' },
+{ name:'Distance marketing of financial services', ref:'Directive (EU) 2023/2673', area:'con', date:'2026-06-19', st:'a', prov:'bank ins inv pay',
+  sum:'Online sales of financial products: pre-contract information and a withdrawal button.',
+  sup:{l:'contract', t:'SW'}, sn:'Web and app vendors have to build the withdrawal function and information flows.' },
+{ name:'Mortgage Credit Directive', ref:'Directive 2014/17/EU', area:'con', date:'2016-03-21', st:'a', prov:'bank',
+  sum:'Pre-contract information, creditworthiness checks and advisory standards for home loans.', sup:null },
+
+/* ---- Payments & digital assets ---- */
+{ name:'PSD2 and SCA standards', ref:'Directive (EU) 2015/2366', area:'pmt', date:'2018-01-13', st:'a', prov:'bank pay',
+  sum:'Open banking access for third parties, strong customer authentication and payment security rules.',
+  sup:{l:'direct', t:'INFRA'}, sn:'Account information and payment initiation providers are licensed under PSD2 in their own right.' },
+{ name:'Instant Payments Regulation', ref:'Regulation (EU) 2024/886', area:'pmt', date:'2025-01-09', st:'a', prov:'bank pay',
+  sum:'Euro instant payments at the price of standard transfers, plus verification of payee. Euro-area dates are 2025; non-euro member states follow in 2027.',
+  sup:{l:'contract', t:'INFRA SW'}, sn:'Payment platforms and core banking vendors must deliver 24/7 processing and payee verification.' },
+{ name:'PSD3 and Payment Services Regulation', ref:'Proposals COM(2023) 366 and 367', area:'pmt', date:'2028-01-01', est:true, st:'p', prov:'bank pay',
+  sum:'Stronger fraud liability, better open banking interfaces and a single rulebook for payment institutions.',
+  sup:{l:'direct', t:'INFRA'}, sn:'Technical service providers and payment initiation and account information providers face revised duties.' },
+{ name:'MiCA', ref:'Regulation (EU) 2023/1114', area:'pmt', date:'2024-12-30', st:'a', prov:'cas bank pay inv',
+  sum:'Authorisation, conduct and reserve rules for crypto-asset issuers and service providers, and for stablecoins.',
+  sup:{l:'direct', t:'INFRA'}, sn:'Custody, trading platform and other crypto-asset service providers are licensed directly.' },
+{ name:'DLT Pilot Regime', ref:'Regulation (EU) 2022/858', area:'pmt', date:'2023-03-23', st:'a', prov:'inv bank',
+  sum:'Sandbox for trading and settling tokenised securities on distributed ledgers.',
+  sup:{l:'direct', t:'INFRA'}, sn:'DLT market infrastructure operators apply for specific permissions.' },
+{ name:'Digital euro', ref:'Proposal COM(2023) 369', area:'pmt', date:'2029-01-01', est:true, st:'p', prov:'bank pay',
+  sum:'A central bank digital currency: distribution duties for payment providers and merchants.',
+  sup:{l:'contract', t:'ICT INFRA SW'}, sn:'Wallet, processing and merchant acceptance vendors would be affected through their customers.' },
+
+/* ---- Financial crime ---- */
+{ name:'4th and 5th Anti-Money Laundering Directives', ref:'Directives (EU) 2015/849 and 2018/843', area:'fin', date:'2017-06-26', st:'a', prov:ALL,
+  sum:'Customer due diligence, beneficial ownership registers and suspicious activity reporting. Being replaced by AMLR.',
+  sup:{l:'contract', t:'BPO DATA'}, sn:'Outsourced KYC and screening data stay the provider\'s responsibility. Suppliers work to its policy.' },
+{ name:'Transfer of Funds Regulation', ref:'Regulation (EU) 2023/1113', area:'fin', date:'2024-12-30', st:'a', prov:'bank pay cas',
+  sum:'The travel rule: payer and payee information travels with transfers, now including crypto-assets.',
+  sup:{l:'contract', t:'INFRA'}, sn:'Payment and crypto infrastructure must carry and validate the required data fields.' },
+{ name:'AMLA becomes operational', ref:'Regulation (EU) 2024/1620', area:'fin', date:'2025-07-01', st:'a', prov:ALL,
+  sum:'The EU Anti-Money Laundering Authority starts work in Frankfurt and begins writing technical standards.', sup:null },
+{ name:'Sanctions violations directive', ref:'Directive (EU) 2024/1226', area:'fin', date:'2025-05-20', st:'a', prov:ALL,
+  sum:'Criminalises breaches and circumvention of EU sanctions, with penalties for firms and individuals.', sup:null },
+{ name:'Anti-Money Laundering Regulation (AMLR)', ref:'Regulation (EU) 2024/1624', area:'fin', date:'2027-07-10', st:'a', prov:ALL,
+  sum:'One directly applicable rulebook for customer due diligence, beneficial ownership and cash limits.',
+  sup:{l:'contract', t:'BPO DATA'}, sn:'Reliance on outsourced due diligence is allowed only on set conditions that the provider has to be able to evidence.' },
+{ name:'6th Anti-Money Laundering Directive', ref:'Directive (EU) 2024/1640', area:'fin', date:'2027-07-10', st:'a', prov:ALL,
+  sum:'Supervision, registers and cooperation between authorities. Member states transpose it by this date.', sup:null },
+{ name:'AMLA direct supervision begins', ref:'Regulation (EU) 2024/1620', area:'fin', date:'2028-01-01', st:'a', prov:'bank pay cas',
+  sum:'AMLA directly supervises up to 40 of the highest-risk cross-border financial groups. Selection happens in 2027.', sup:null },
+
+/* ---- Sustainability ---- */
+{ name:'SFDR', ref:'Regulation (EU) 2019/2088', area:'esg', date:'2021-03-10', st:'a', prov:'bank ins inv',
+  sum:'Sustainability disclosures for financial products and advisers, including principal adverse impacts.',
+  sup:{l:'contract', t:'DATA'}, sn:'ESG data vendors supply the inputs behind the disclosures.' },
+{ name:'EU Taxonomy Regulation', ref:'Regulation (EU) 2020/852', area:'esg', date:'2022-01-01', st:'a', prov:'bank ins inv',
+  sum:'Classification of sustainable activities, with alignment ratios disclosed by financial firms from 2024.',
+  sup:{l:'contract', t:'DATA'}, sn:'Alignment data is requested from investees and bought from data providers.' },
+{ name:'CSRD', ref:'Directive (EU) 2022/2464', area:'esg', date:'2025-01-01', st:'a', prov:'bank ins inv pay', flag:'Scope cut back by the Omnibus package',
+  sum:'Sustainability reporting. The first wave covered large listed companies from financial year 2024. Later waves were delayed and the scope narrowed.',
+  sup:{l:'contract', t:'ICT SW BPO DATA INFRA'}, sn:'Value-chain data requests reach suppliers by contract. Requests to smaller suppliers are capped at the voluntary VSME standard.' },
+{ name:'EBA guidelines on ESG risk management', ref:'EBA/GL/2025/01', area:'esg', date:'2026-01-11', st:'a', prov:'bank',
+  sum:'Banks integrate ESG risk into strategy, risk appetite and stress tests. Smaller institutions follow a year later.',
+  sup:{l:'contract', t:'DATA'}, sn:'Scenario and climate data providers support the bank\'s risk assessments.' },
+{ name:'EU Green Bond Standard', ref:'Regulation (EU) 2023/2631', area:'esg', date:'2024-12-21', st:'a', prov:'bank inv',
+  sum:'An optional label for green bonds, with a mandatory review by registered external reviewers.',
+  sup:{l:'direct', t:'DATA'}, sn:'External reviewers must be registered and supervised by ESMA.' },
+{ name:'ESG Ratings Regulation', ref:'Regulation (EU) 2024/3005', area:'esg', date:'2026-07-02', st:'a', prov:'bank ins inv',
+  sum:'ESG rating providers must be authorised and transparent about methods. Financial firms are users of the ratings.',
+  sup:{l:'direct', t:'DATA'}, sn:'ESG rating providers operating in the EU need ESMA authorisation.' },
+{ name:'SFDR revision', ref:'Commission proposal, November 2025', area:'esg', date:'2028-01-01', est:true, st:'p', prov:'bank ins inv',
+  sum:'Replaces the current article-based classification with product categories.',
+  sup:{l:'contract', t:'DATA'}, sn:'Data vendors will need to map to the new categories.' },
+{ name:'CSDDD', ref:'Directive (EU) 2024/1760', area:'esg', date:'2029-07-26', st:'a', prov:'bank ins inv pay', flag:'Date and scope set by the Omnibus package',
+  sum:'Due diligence on human rights and environmental impacts in the value chain. Regulated financial firms are excluded from the downstream chain.',
+  sup:{l:'contract', t:'ICT SW BPO DATA INFRA'}, sn:'Large providers will pass due diligence expectations to upstream suppliers in contracts.' },
+
+/* ---- Data, AI & digital ---- */
+{ name:'GDPR', ref:'Regulation (EU) 2016/679', area:'dat', date:'2018-05-25', st:'a', prov:ALL,
+  sum:'Lawful processing, data subject rights, breach notification and international transfers.',
+  sup:{l:'direct', t:'ICT SW BPO DATA INFRA'}, sn:'Suppliers acting as processors carry their own duties and need Article 28 contract terms.' },
+{ name:'European Accessibility Act', ref:'Directive (EU) 2019/882', area:'dat', date:'2025-06-28', st:'a', prov:'bank pay',
+  sum:'Accessible consumer banking services, payment terminals, ATMs and e-commerce.',
+  sup:{l:'direct', t:'SW'}, sn:'Manufacturers of ATMs, payment terminals and customer software have to meet the product requirements.' },
+{ name:'AI Act: prohibited practices and AI literacy', ref:'Regulation (EU) 2024/1689', area:'dat', date:'2025-02-02', st:'a', prov:ALL,
+  sum:'Bans on unacceptable AI uses, and a duty to train staff who work with AI.',
+  sup:{l:'direct', t:'SW DATA'}, sn:'Providers of AI systems and general-purpose models have their own obligations, which started on 2 August 2025.' },
+{ name:'Data Act', ref:'Regulation (EU) 2023/2854', area:'dat', date:'2025-09-12', st:'a', prov:ALL,
+  sum:'Access to data from connected products and rules for switching between cloud providers.',
+  sup:{l:'direct', t:'ICT SW'}, sn:'Cloud providers must remove switching barriers and egress charges. Connected-product design duties start on 12 September 2026.' },
+{ name:'AI Act: high-risk systems', ref:'Regulation (EU) 2024/1689', area:'dat', date:'2026-08-02', st:'a', prov:ALL, flag:'A proposed deferral to 2027 may have been adopted',
+  sum:'Credit scoring and life and health insurance pricing are classed as high risk, with conformity, oversight and logging duties.',
+  sup:{l:'direct', t:'SW DATA'}, sn:'Vendors that build or supply the high-risk system carry provider duties, including documentation and conformity assessment.' },
+{ name:'eIDAS 2 and the digital identity wallet', ref:'Regulation (EU) 2024/1183', area:'dat', date:'2027-12-01', est:true, st:'a', prov:'bank pay',
+  sum:'Banks and payment providers must accept the EU Digital Identity Wallet, including for strong customer authentication.',
+  sup:{l:'contract', t:'SW INFRA'}, sn:'Identity, authentication and onboarding vendors must integrate wallet standards.' },
+{ name:'Financial Data Access (FiDA)', ref:'Proposal COM(2023) 360', area:'dat', date:'2028-01-01', est:true, st:'p', prov:'bank ins inv pay', flag:'Timeline is uncertain',
+  sum:'Open finance: customers share savings, investment, pension and insurance data with third parties.',
+  sup:{l:'direct', t:'DATA INFRA'}, sn:'Financial information service providers would need authorisation, and data holders need permission dashboards.' },
+
+/* ---- Markets & funds ---- */
+{ name:'Market Abuse Regulation', ref:'Regulation (EU) 596/2014', area:'mkt', date:'2016-07-03', st:'a', prov:'bank ins inv cas',
+  sum:'Insider dealing, market manipulation, insider lists and suspicious transaction reporting.', sup:null },
+{ name:'Securitisation Regulation', ref:'Regulation (EU) 2017/2402', area:'mkt', date:'2019-01-01', st:'a', prov:'bank ins inv',
+  sum:'Due diligence, risk retention and transparency rules for securitisations, with the STS label.', sup:null },
+{ name:'CSDR settlement discipline', ref:'Regulation (EU) 909/2014', area:'mkt', date:'2022-02-01', st:'a', prov:'bank inv',
+  sum:'Cash penalties for failed settlement and mandatory buy-ins rules.',
+  sup:{l:'direct', t:'INFRA'}, sn:'Central securities depositories are authorised and supervised under CSDR.' },
+{ name:'EMIR 3', ref:'Regulation (EU) 2024/2987', area:'mkt', date:'2024-12-24', st:'a', prov:'bank ins inv',
+  sum:'Active accounts at EU clearing houses, and changes to margin and clearing rules for derivatives.',
+  sup:{l:'direct', t:'INFRA'}, sn:'Clearing houses and trade repositories are directly regulated.' },
+{ name:'AIFMD II and UCITS changes', ref:'Directive (EU) 2024/927', area:'mkt', date:'2026-04-16', st:'a', prov:'inv',
+  sum:'Loan origination funds, liquidity management tools, delegation reporting and cost disclosure for fund managers.',
+  sup:{l:'contract', t:'BPO ICT'}, sn:'Delegated portfolio, risk and administration services must meet the new delegation oversight.' },
+{ name:'Shorter settlement cycle (T+1)', ref:'CSDR amendment; ESMA target 11 October 2027', area:'mkt', date:'2027-10-11', st:'p', prov:'bank ins inv',
+  sum:'Securities settle one business day after the trade, aligning with the US and UK.',
+  sup:{l:'contract', t:'INFRA SW'}, sn:'Post-trade, custody and operations platforms need to cut processing windows.' }
+];
+
+/* ---------- derived fields ---------- */
+const TODAY = new Date();
+const YEARS = Array.from({length:15}, (_, i) => 2016 + i);
+REGS.forEach((r, i) => {
+  r.id = i;
+  const [y, m, d] = r.date.split('-').map(Number);
+  r.dt = new Date(y, m - 1, d);
+  r.year = y;
+  r.status = r.st === 'p' ? 'prop' : (r.dt <= TODAY ? 'apply' : 'sched');
+  r.who = r.prov ? r.prov.split(' ') : [];
+  r.types = r.sup ? r.sup.t.split(' ') : [];
+});
+const fmtDate = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', year:'numeric'});
+const dateText = r => r.est ? `${r.year} (est.)` : fmtDate.format(r.dt);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const DATASETS = {
+  providers: REGS.filter(r => r.who.length),
+  suppliers: REGS.filter(r => r.sup)
+};
+
+/* ---------- tooltip ---------- */
+const tip = document.getElementById('tip');
+function showTip(html, x, y) {
+  tip.innerHTML = html; tip.classList.add('on');
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - w - 8)) + 'px';
+  tip.style.top  = Math.max(8, Math.min(y + 14, innerHeight - h - 8)) + 'px';
+}
+const hideTip = () => tip.classList.remove('on');
+
+/* ---------- section builder ---------- */
+function mount(key) {
+  const root = document.querySelector(`[data-mount="${key}"]`);
+  const data = DATASETS[key];
+  const isSup = key === 'suppliers';
+  const S = { area:'', year:'', status:'', who:'', lvl:'', q:'', sort:'smart', open:new Set() };
+
+  const nowPos = (TODAY.getFullYear() - YEARS[0] + (TODAY.getMonth() + TODAY.getDate() / 31) / 12) / YEARS.length;
+
+  root.innerHTML = `
+    ${isSup ? `<div class="routes">
+      <span><i class="mk"></i><b>Binds directly:</b> the supplier is itself in scope of the rule</span>
+      <span><i class="mk hollow"></i><b>Via contract:</b> the customer must pass the rule on in its agreements</span>
+    </div>` : ''}
+    <div class="kpis" data-k></div>
+    <div class="figwrap">
+      <div class="fig-top">
+        <h3>Regulations applying each year, by area</h3>
+        <div class="legend" data-legend></div>
+        <div class="ramp" aria-label="Cell shading by number of regulations">Per cell <i style="background:var(--h1)"></i>1 <i style="background:var(--h2)"></i>2 <i style="background:var(--h3)"></i>3 <i style="background:var(--h4)"></i>4+</div>
+      </div>
+      <div class="scroll"><div class="fig" data-fig style="--pos:${nowPos}"></div></div>
+      <p class="fig-note" data-note></p>
+    </div>
+    <div class="reg-head"><h3>Register</h3><span class="cnt" data-cnt></span></div>
+    <div class="filters" role="group" aria-label="Filter the register" data-filters></div>
+    <div class="tablewrap" data-table></div>`;
+
+  const $ = s => root.querySelector(s);
+
+  /* filters */
+  const opt = (v, l) => `<option value="${esc(v)}">${esc(l)}</option>`;
+  $('[data-filters]').innerHTML = `
+    <select data-f="area" aria-label="Area"><option value="">All areas</option>${AREAS.map(a => opt(a[0], a[1])).join('')}</select>
+    <select data-f="year" aria-label="Year"><option value="">All years</option>${YEARS.map(y => opt(y, y)).join('')}</select>
+    <select data-f="status" aria-label="Status"><option value="">Any status</option>${Object.entries(STATUS).map(e => opt(e[0], e[1])).join('')}</select>
+    ${isSup
+      ? `<select data-f="who" aria-label="Supplier type"><option value="">All supplier types</option>${Object.entries(STYPE).map(e => opt(e[0], e[1])).join('')}</select>
+         <select data-f="lvl" aria-label="How the rule reaches suppliers"><option value="">Direct or via contract</option>${opt('direct','Binds directly')}${opt('contract','Via contract')}</select>`
+      : `<select data-f="who" aria-label="Provider type"><option value="">All provider types</option>${Object.entries(WHO).map(e => opt(e[0], e[1])).join('')}</select>`}
+    <input type="search" data-f="q" placeholder="Search name or legal reference" aria-label="Search">
+    <button type="button" class="reset" data-reset>Clear filters</button>`;
+
+  root.querySelectorAll('[data-f]').forEach(el => {
+    el.addEventListener('input', () => { S[el.dataset.f] = el.value; render(); });
+  });
+  $('[data-reset]').addEventListener('click', () => {
+    Object.assign(S, { area:'', year:'', status:'', who:'', lvl:'', q:'' }); syncControls(); render();
+  });
+  function syncControls() {
+    root.querySelectorAll('[data-f]').forEach(el => { el.value = S[el.dataset.f]; });
+  }
+
+  /* filtering: the figure follows every filter except area/year; the table follows all */
+  function matchBase(r) {
+    if (S.status && r.status !== S.status) return false;
+    if (S.who && !(isSup ? r.types : r.who).includes(S.who)) return false;
+    if (S.lvl && r.sup.l !== S.lvl) return false;
+    if (S.q) {
+      const q = S.q.toLowerCase();
+      if (!(r.name + ' ' + r.ref + ' ' + r.sum).toLowerCase().includes(q)) return false;
+    }
+    return true;
+  }
+
+  function render() {
+    const base = data.filter(matchBase);
+    renderKpis();
+    renderFig(base);
+    renderTable(base);
+    $('[data-reset]').disabled = !(S.area || S.year || S.status || S.who || S.lvl || S.q);
+  }
+
+  function renderKpis() {
+    const n = data.length;
+    const c = s => data.filter(r => r.status === s).length;
+    let tiles;
+    if (isSup) {
+      const direct = data.filter(r => r.sup.l === 'direct').length;
+      const nextR = data.filter(r => r.status === 'sched').sort((a, b) => a.dt - b.dt)[0];
+      tiles = [
+        [n, 'Rules that reach suppliers', 'Across 8 areas'],
+        [direct, 'Bind suppliers directly', 'Supplier is in scope itself'],
+        [n - direct, 'Reach suppliers via contract', 'Passed on by the customer'],
+        [c('sched') + c('prop'), 'Scheduled or proposed', nextR ? `Next: ${nextR.name}, ${dateText(nextR)}` : '']
+      ];
+    } else {
+      const nextR = data.filter(r => r.status === 'sched').sort((a, b) => a.dt - b.dt)[0];
+      tiles = [
+        [n, 'Rules in scope', 'Across 8 areas'],
+        [c('apply'), 'Already applying', 'Start date has passed'],
+        [c('sched'), 'Scheduled', nextR ? `Next: ${nextR.name}, ${dateText(nextR)}` : ''],
+        [c('prop'), 'Proposed', 'Still being negotiated']
+      ];
+    }
+    $('[data-k]').innerHTML = tiles.map(t => `<div class="kpi"><div class="v">${t[0]}</div><div class="l">${esc(t[1])}</div><div class="s">${esc(t[2])}</div></div>`).join('');
+  }
+
+  function renderFig(base) {
+    const cellMap = {}, yearMap = {}, areaTot = {};
+    base.forEach(r => {
+      (cellMap[r.area + '|' + r.year] ||= []).push(r);
+      (yearMap[r.year] ||= { apply:[], sched:[], prop:[] })[r.status].push(r);
+      areaTot[r.area] = (areaTot[r.area] || 0) + 1;
+    });
+    const totals = YEARS.map(y => yearMap[y] ? yearMap[y].apply.length + yearMap[y].sched.length + yearMap[y].prop.length : 0);
+    const unit = Math.min(14, 100 / Math.max(1, ...totals));
+    const totalByStatus = s => base.filter(r => r.status === s).length;
+
+    $('[data-legend]').innerHTML = ['apply','sched','prop'].map(s =>
+      `<span><i style="background:var(--s-${s === 'apply' ? 'apply' : s === 'sched' ? 'sched' : 'prop'})"></i>${STATUS[s]} <b>${totalByStatus(s)}</b></span>`).join('');
+
+    let h = `<div class="lab bars-lab">Rules starting each year</div>`;
+    YEARS.forEach((y, i) => {
+      const ym = yearMap[y];
+      const seg = s => ym ? ym[s].map((r, j) => j === 0 ? `<button type="button" class="seg ${s}" data-bar="${y}|${s}" style="height:${ym[s].length * unit + (ym[s].length - 1) * 2}px" aria-label="${y}, ${STATUS[s]}: ${ym[s].length}"></button>` : '').join('') : '';
+      h += `<div class="bcol"><div class="bt">${totals[i] || ''}</div><div class="stack">${seg('apply')}${seg('sched')}${seg('prop')}</div></div>`;
+    });
+    h += `<div class="lab yrlab"></div>` + YEARS.map(y => `<button type="button" class="yr${S.year == y ? ' on' : ''}" data-year="${y}" aria-pressed="${S.year == y}">${y}</button>`).join('');
+    AREAS.forEach(([a, label]) => {
+      h += `<button type="button" class="lab${S.area === a ? ' on' : ''}" data-area="${a}" aria-pressed="${S.area === a}">${esc(label)}<small>${areaTot[a] || 0}</small></button>`;
+      YEARS.forEach(y => {
+        const list = cellMap[a + '|' + y] || [];
+        const n = list.length, lvl = n === 0 ? 0 : Math.min(n, 4);
+        const sel = S.area === a && S.year == y;
+        const dim = (S.area && S.area !== a) || (S.year && S.year != y);
+        h += n
+          ? `<button type="button" class="cell c${lvl}${sel ? ' sel' : ''}${dim ? ' dim' : ''}" data-cell="${a}|${y}" aria-pressed="${sel}" aria-label="${esc(label)}, ${y}: ${n} regulation${n > 1 ? 's' : ''}">${n}</button>`
+          : `<div class="cell c0" aria-hidden="true"></div>`;
+      });
+    });
+    h += `<div class="today" aria-hidden="true"><span>Today</span></div>`;
+    const fig = $('[data-fig]');
+    fig.innerHTML = h;
+    $('[data-note]').textContent = base.length === data.length
+      ? 'Bars show how many rules start to apply in each year, split by status. Rows show the same rules by area.'
+      : `Showing ${base.length} of ${data.length} rules that match the filters below.`;
+
+    fig.__maps = { cellMap, yearMap };
+  }
+
+  /* figure interactions (delegated, bound once) */
+  const fig = $('[data-fig]');
+  fig.addEventListener('click', e => {
+    const c = e.target.closest('[data-cell]'), a = e.target.closest('[data-area]'), y = e.target.closest('[data-year]'), b = e.target.closest('[data-bar]');
+    if (c) {
+      const [ar, yr] = c.dataset.cell.split('|');
+      const same = S.area === ar && S.year == yr;
+      S.area = same ? '' : ar; S.year = same ? '' : yr;
+    } else if (a) { S.area = S.area === a.dataset.area ? '' : a.dataset.area; }
+    else if (y) { S.year = S.year == y.dataset.year ? '' : y.dataset.year; }
+    else if (b) {
+      const [yr, st] = b.dataset.bar.split('|');
+      const same = S.year == yr && S.status === st;
+      S.year = same ? '' : yr; S.status = same ? '' : st;
+    } else return;
+    syncControls(); hideTip(); render();
+  });
+  const names = list => `<ul>${list.slice(0, 6).map(r => `<li>${esc(r.name)} <span class="m">${esc(dateText(r))}</span></li>`).join('')}${list.length > 6 ? `<li class="m">and ${list.length - 6} more</li>` : ''}</ul>`;
+  function tipFor(el) {
+    const maps = fig.__maps; if (!maps) return '';
+    if (el.dataset.cell) {
+      const [a, y] = el.dataset.cell.split('|'); const list = maps.cellMap[el.dataset.cell] || [];
+      return `<b>${esc(AREA[a])}, ${y}</b>${names(list)}`;
+    }
+    if (el.dataset.bar) {
+      const [y, s] = el.dataset.bar.split('|'); const list = maps.yearMap[y][s];
+      return `<b>${y}: ${list.length} ${STATUS[s].toLowerCase()}</b>${names(list)}`;
+    }
+    return '';
+  }
+  fig.addEventListener('mousemove', e => { const el = e.target.closest('[data-cell],[data-bar]'); el ? showTip(tipFor(el), e.clientX, e.clientY) : hideTip(); });
+  fig.addEventListener('mouseleave', hideTip);
+  fig.addEventListener('focusin', e => { const el = e.target.closest('[data-cell],[data-bar]'); if (el) { const r = el.getBoundingClientRect(); showTip(tipFor(el), r.left, r.bottom - 8); } });
+  fig.addEventListener('focusout', hideTip);
+
+  /* table */
+  function renderTable(base) {
+    let rows = base.filter(r => (!S.area || r.area === S.area) && (!S.year || r.year == S.year));
+    const sorters = {
+      smart: (a, b) => (a.status === 'apply') - (b.status === 'apply') || (a.status === 'apply' ? b.dt - a.dt : a.dt - b.dt),
+      asc: (a, b) => a.dt - b.dt,
+      desc: (a, b) => b.dt - a.dt
+    };
+    rows = rows.slice().sort(sorters[S.sort]);
+    $('[data-cnt]').textContent = `Showing ${rows.length} of ${data.length}`;
+    const sortLabel = { smart:'Applies (upcoming first)', asc:'Applies (oldest first)', desc:'Applies (newest first)' }[S.sort];
+
+    if (!rows.length) {
+      $('[data-table]').innerHTML = `<div class="empty">No rules match these filters. Clear a filter or pick another cell in the timeline.</div>`;
+      return;
+    }
+    const whoChips = r => r.who.length === 5 ? '<span class="chip">All provider types</span>' : r.who.map(w => `<span class="chip" title="${esc(WHO[w])}">${WHO_SHORT[w]}</span>`).join('');
+    const supCell = r => `<div class="lvl"><i class="mk${r.sup.l === 'contract' ? ' hollow' : ''}"></i>${r.sup.l === 'direct' ? 'Binds directly' : 'Via contract'}</div>${r.types.map(t => `<span class="chip">${esc(STYPE[t])}</span>`).join('')}`;
+    const cols = isSup ? 5 : 5;
+    $('[data-table]').innerHTML = `<table>
+      <thead><tr>
+        <th scope="col">Regulation</th><th scope="col">Area</th>
+        <th scope="col"><button type="button" data-sort aria-label="Change sort order. Currently ${sortLabel}">${sortLabel} <span aria-hidden="true">&#8693;</span></button></th>
+        <th scope="col">Status</th><th scope="col">${isSup ? 'How it reaches suppliers' : 'Applies to'}</th>
+      </tr></thead><tbody>
+      ${rows.map(r => {
+        const open = S.open.has(r.id);
+        return `<tr class="main">
+          <td class="name"><button type="button" class="tg" data-tg="${r.id}" aria-expanded="${open}"><span>${esc(r.name)}</span></button><div class="ref">${esc(r.ref)}</div></td>
+          <td class="areatag">${esc(AREA[r.area])}</td>
+          <td class="date">${esc(dateText(r))}${r.flag ? `<div><span class="chip warn" title="${esc(r.flag)}">Date may change</span></div>` : ''}</td>
+          <td><span class="st ${r.status}"><i></i>${STATUS[r.status]}</span></td>
+          <td>${isSup ? supCell(r) : whoChips(r)}</td>
+        </tr>${open ? `<tr class="detail"><td colspan="${cols}"><p>${esc(r.sum)}</p>${isSup ? `<p><b>For suppliers:</b> ${esc(r.sn)}</p>` : ''}${r.flag ? `<p><b>Note:</b> ${esc(r.flag)}.</p>` : ''}${!isSup && r.sup ? `<p><b>Also reaches suppliers</b> ${r.sup.l === 'direct' ? 'directly' : 'through contract'}. See the suppliers section.</p>` : ''}</td></tr>` : ''}`;
+      }).join('')}
+      </tbody></table>`;
+  }
+  $('[data-table]').addEventListener('click', e => {
+    const tg = e.target.closest('[data-tg]');
+    if (tg) { const id = +tg.dataset.tg; S.open.has(id) ? S.open.delete(id) : S.open.add(id); renderTable(data.filter(matchBase)); const again = $(`[data-tg="${id}"]`); again && again.focus(); }
+    if (e.target.closest('[data-sort]')) { S.sort = { smart:'asc', asc:'desc', desc:'smart' }[S.sort]; renderTable(data.filter(matchBase)); const b = $('[data-sort]'); b && b.focus(); }
+  });
+
+  render();
+}
+
+mount('providers');
+mount('suppliers');
+document.getElementById('n-providers').textContent = DATASETS.providers.length;
+document.getElementById('n-suppliers').textContent = DATASETS.suppliers.length;
+
+/* theme toggle */
+const themeBtn = document.getElementById('theme');
+const isDark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+const setLabel = () => { themeBtn.textContent = isDark() ? 'Light' : 'Dark'; };
+themeBtn.addEventListener('click', () => { document.documentElement.dataset.theme = isDark() ? 'light' : 'dark'; setLabel(); });
+setLabel();
+
+/* active tab follows scroll */
+const tabs = [...document.querySelectorAll('[data-tab]')];
+const io = new IntersectionObserver(es => es.forEach(en => {
+  if (en.isIntersecting) tabs.forEach(t => t.classList.toggle('on', t.dataset.tab === en.target.id));
+}), { rootMargin:'-40% 0px -55% 0px' });
+document.querySelectorAll('section.part').forEach(s => io.observe(s));
+</script>
+</body>
+</html>
