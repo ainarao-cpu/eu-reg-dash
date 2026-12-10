@@ -44,10 +44,14 @@ button { cursor:pointer; }
 
 /* top bar */
 .top { position:sticky; top:0; z-index:20; background:var(--page); border-bottom:1px solid var(--grid); }
-.top-in { max-width:1280px; margin:0 auto; padding:0 24px; height:52px; display:flex; align-items:center; gap:28px; }
-.brand { font-weight:650; letter-spacing:-.01em; margin-right:auto; }
+.top-in { max-width:1280px; margin:0 auto; padding:0 24px; height:52px; display:flex; align-items:center; gap:22px; overflow-x:auto; white-space:nowrap; }
+.top-in > * { flex:none; }
+.tabs { display:flex; align-items:center; gap:22px; }
+.tabs-lab { color:var(--muted); font-size:12.5px; margin-right:-8px; padding-left:6px; border-left:1px solid var(--grid); }
+.brand { font-weight:650; letter-spacing:-.01em; margin-right:auto; padding-right:12px; }
 .top a.tab { color:var(--ink2); text-decoration:none; padding:15px 0 13px; border-bottom:2px solid transparent; font-weight:550; }
 .top a.tab:hover, .top a.tab.on { color:var(--ink); border-bottom-color:var(--ink); }
+.top a.tab:focus-visible { outline:2px solid var(--ink); outline-offset:-2px; border-radius:4px; }
 .top a.tab .n { color:var(--ink2); font-weight:450; margin-left:6px; font-variant-numeric:tabular-nums; }
 .theme { background:none; border:1px solid var(--border); border-radius:6px; padding:4px 10px; color:var(--ink2); }
 .theme:hover { background:var(--wash); }
@@ -59,7 +63,7 @@ main { max-width:1280px; margin:0 auto; padding:0 24px 64px; }
 .intro .how { margin-top:18px; font-size:13px; max-width:70ch; }
 
 section.part { padding-top:64px; }
-section.part + section.part { margin-top:48px; border-top:1px solid var(--axis); }
+section.part[hidden] { display:none; }
 .part-head { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:32px; align-items:end; margin-bottom:28px; }
 .part-head h2 { font-size:28px; letter-spacing:-.02em; line-height:1.15; margin:0; font-weight:650; }
 .part-head p { margin:0; color:var(--ink2); max-width:62ch; }
@@ -166,40 +170,37 @@ footer p { margin:0 0 8px; }
 <body>
 <header class="top">
   <div class="top-in">
-    <div class="brand">EU financial services regulation</div>
-    <a class="tab on" href="#providers" data-tab="providers">Providers<span class="n" id="n-providers"></span></a>
-    <a class="tab" href="#suppliers" data-tab="suppliers">Suppliers<span class="n" id="n-suppliers"></span></a>
+    <div class="brand">Financial services regulation</div>
+    <nav class="tabs" aria-label="Views">
+      <a class="tab on" href="#providers" aria-current="page" data-tab="providers">Providers (EU)<span class="n" id="n-providers"></span></a>
+      <span class="tabs-lab" aria-hidden="true">Suppliers</span>
+      <a class="tab" href="#sup-eu" data-tab="sup-eu">EU<span class="n" id="n-sup-eu"></span></a>
+      <a class="tab" href="#sup-uk" data-tab="sup-uk">UK<span class="n" id="n-sup-uk"></span></a>
+      <a class="tab" href="#sup-me" data-tab="sup-me">Middle East<span class="n" id="n-sup-me"></span></a>
+      <a class="tab" href="#sup-af" data-tab="sup-af">Africa<span class="n" id="n-sup-af"></span></a>
+    </nav>
     <button class="theme" id="theme" type="button" aria-label="Switch colour theme">Dark</button>
   </div>
 </header>
 
 <main>
   <div class="intro">
-    <h1>What applies to EU financial services, by year and by area</h1>
-    <p>One view for the firms that carry the regulatory obligations, and one for the suppliers who serve them. Each shows when a rule starts to apply and which area of regulation it sits in.</p>
+    <h1>What applies to financial services, by year and by area</h1>
+    <p>One view for the EU firms that carry the regulatory obligations, and one view per region (EU, UK, Middle East, Africa) for the suppliers who serve financial firms. Each shows when a rule starts to apply and which area of regulation it sits in.</p>
     <p class="how">Year is the date the main obligations start to apply, not the year of adoption. Rules that are still proposals show the year they are expected to apply. Click a cell, a year or an area to filter the register below it.</p>
   </div>
 
-  <section class="part" id="providers" aria-labelledby="h-providers">
+  <section class="part" id="providers" data-panel aria-labelledby="h-providers">
     <div class="part-head">
-      <h2 id="h-providers">Financial services providers</h2>
+      <h2 id="h-providers">EU financial services providers</h2>
       <p>Banks, insurers, investment firms and asset managers, payment and e-money institutions, and crypto-asset service providers. These rules apply to the firm itself.</p>
     </div>
     <div data-mount="providers"></div>
   </section>
 
-  <section class="part" id="suppliers" aria-labelledby="h-suppliers">
-    <div class="part-head">
-      <h2 id="h-suppliers">Suppliers to financial services providers</h2>
-      <p>ICT and cloud providers, software vendors, outsourced service providers, data and ratings providers, and payment and market infrastructure operators. A rule reaches a supplier in one of two ways.</p>
-    </div>
-    <div data-mount="suppliers"></div>
-  </section>
+  <!-- supplier panels (sup-eu, sup-uk, sup-me, sup-af) are generated from REGIONS -->
 
-  <footer>
-    <p><b>About this data.</b> The register is a curated reference compiled from EU legislation and supervisory guidance as it stood in mid-2026. Dates marked "est." or "Date may change" depend on legislative or supervisory decisions still open. Confirm against EUR-Lex and the relevant authority (EBA, EIOPA, ESMA, AMLA) before relying on any date.</p>
-    <p>The mapping of rules to provider types and supplier types is indicative. National transposition can change what applies in a given member state. This is a planning aid, not legal advice.</p>
-  </footer>
+  <footer id="about"></footer>
 </main>
 <div id="tip" role="tooltip"></div>
 
@@ -221,6 +222,24 @@ const WHO_SHORT = { bank:'Banks', ins:'Insurers', inv:'Investment', pay:'Payment
 const STYPE = { ICT:'ICT & cloud', SW:'Software & product vendors', BPO:'Outsourced services', DATA:'Data, analytics & ratings', INFRA:'Payment & market infrastructure' };
 const STATUS = { apply:'Applying', sched:'Scheduled', prop:'Proposed' };
 const ALL = 'bank ins inv pay cas';
+const SUP_BLURB = 'ICT and cloud providers, software vendors, outsourced service providers, data and ratings providers, and payment and market infrastructure operators. A rule reaches a supplier in one of two ways.';
+const REGIONS = [
+  { key:'eu', label:'EU', head:'Suppliers to EU financial services providers', blurb:SUP_BLURB,
+    note:['<b>About this data.</b> The register is a curated reference compiled from EU legislation and supervisory guidance as it stood in mid-2026. Dates marked "est." or "Date may change" depend on legislative or supervisory decisions still open. Confirm against EUR-Lex and the relevant authority (EBA, EIOPA, ESMA, AMLA) before relying on any date.',
+          'The mapping of rules to provider types and supplier types is indicative. National transposition can change what applies in a given member state. This is a planning aid, not legal advice.'] },
+  { key:'uk', label:'UK', head:'Suppliers to UK financial services providers', blurb:SUP_BLURB,
+    note:['<b>About this data.</b> A curated reference compiled from UK legislation and regulator publications. Dates marked "est." or "Date may change" depend on commencement orders, designations or policy decisions still open. It has not been checked against the primary texts. Confirm against legislation.gov.uk and the FCA, PRA, Bank of England and ICO before relying on any date.',
+          'The mapping of rules to supplier types is indicative. This is a planning aid, not legal advice.'] },
+  { key:'me', label:'Middle East', head:'Suppliers to Middle East financial services providers', blurb:SUP_BLURB + ' Rules are national, so filter by country.',
+    countries:{ AE:'UAE', SA:'Saudi Arabia', BH:'Bahrain', QA:'Qatar', OM:'Oman', KW:'Kuwait' },
+    note:['<b>About this data.</b> A curated reference compiled from national laws and central bank, data protection and cyber authority publications. It has not been checked against the primary texts. Dates marked "est." or "Date may change" are unconfirmed or depend on executive regulations still to come. Confirm with the relevant regulator or local counsel before relying on any date.',
+          'The mapping of rules to supplier types is indicative. This is a planning aid, not legal advice.'] },
+  { key:'af', label:'Africa', head:'Suppliers to African financial services providers', blurb:SUP_BLURB + ' Rules are national, so filter by country.',
+    countries:{ ZA:'South Africa', NG:'Nigeria', KE:'Kenya', EG:'Egypt', MA:'Morocco' },
+    note:['<b>About this data.</b> A curated reference compiled from national laws and central bank, financial sector and data protection authority publications. It has not been checked against the primary texts. Dates marked "est." or "Date may change" are unconfirmed or depend on regulations still to come. Morocco\'s Law 09-08 on personal data (2009) is older than the 2016 start of the timeline and is not shown. Confirm with the relevant regulator or local counsel before relying on any date.',
+          'The mapping of rules to supplier types is indicative. This is a planning aid, not legal advice.'] }
+];
+const REGION = Object.fromEntries(REGIONS.map(r => [r.key, r]));
 
 /* st: a = adopted law or guidance, p = proposal / under negotiation
    sup: l = direct | contract, t = supplier types; sn = supplier note */
@@ -232,9 +251,18 @@ const REGS = [
 { name:'DORA technical standards (RTS and ITS)', ref:'Delegated Regs (EU) 2024/1774, 2025/301, 2025/532; ITS (EU) 2024/2956', area:'res', date:'2025-01-17', st:'a', prov:ALL,
   sum:'Detail on the ICT risk framework, incident classification and reporting, subcontracting, and the register of information on ICT arrangements.',
   sup:{l:'contract', t:'ICT SW BPO'}, sn:'Providers feed the customer\'s register of information and must support the subcontracting chain rules in their contracts.' },
-{ name:'NIS2 Directive', ref:'Directive (EU) 2022/2555', area:'res', date:'2024-10-18', st:'a', prov:ALL,
-  sum:'Cybersecurity risk management and incident reporting for essential and important entities. DORA takes precedence for most financial entities.',
-  sup:{l:'direct', t:'ICT'}, sn:'Cloud, data centre, managed service and other digital infrastructure providers are in scope in their own right.', flag:'Applies through national laws that vary by member state' },
+{ name:'NIS2 Directive', ref:'Directive (EU) 2022/2555; Commission Implementing Regulation (EU) 2024/2690', area:'res', date:'2024-10-18', st:'a', prov:ALL,
+  sum:'Cybersecurity risk management and incident reporting for essential and important entities. DORA takes precedence for most financial entities, so NIS2 matters mainly for the digital infrastructure and ICT suppliers around them.',
+  sup:{l:'direct', t:'ICT'}, sn:'Cloud, data centre, managed service and other digital infrastructure providers are in scope in their own right, whatever sector their customers are in.',
+  pts:[
+    ['Who is in scope', 'Essential and important entities in listed sectors. For suppliers that mainly means cloud computing providers, data centre providers, content delivery networks, managed service providers, managed security service providers, DNS and top-level domain services, trust service providers, and online marketplaces and search engines.'],
+    ['What suppliers must do', 'Take risk-management measures (Art. 21), including supply chain security, incident handling, business continuity, cryptography and access control. Management bodies must approve the measures and can be held liable. Implementing Regulation (EU) 2024/2690 sets detailed technical and methodological requirements for cloud, data centre, managed service and similar providers.'],
+    ['Reporting', 'Significant incidents go to the national authority or CSIRT: early warning within 24 hours, incident notification within 72 hours, and a final report within one month (Art. 23).'],
+    ['Penalties', 'Fines of up to EUR 10 million or 2% of worldwide annual turnover for essential entities, and up to EUR 7 million or 1.4% for important entities, whichever is higher.'],
+    ['National transposition', 'Member states had to apply their laws from 18 October 2024, but many were late. Scope, registration, supervision and penalties differ by country, and the competent authority is where the supplier is established (or its representative). Check each member state where you serve customers.'],
+    ['Relationship to DORA', 'DORA is the sector-specific rule for financial entities, and NIS2 does not duplicate it for them. An ICT supplier can still be caught by NIS2 itself, and critical ICT third-party providers are also overseen under DORA by the European Supervisory Authorities.']
+  ],
+  flag:'Applies through national laws that vary by member state' },
 { name:'Cyber Resilience Act', ref:'Regulation (EU) 2024/2847', area:'res', date:'2027-12-11', st:'a', prov:'',
   sum:'Cybersecurity requirements for products with digital elements. Vulnerability and incident reporting starts earlier, on 11 September 2026.',
   sup:{l:'direct', t:'SW'}, sn:'Manufacturers, importers and distributors of software and connected products carry the obligations. Providers meet it as buyers.' },
@@ -385,7 +413,146 @@ const REGS = [
   sup:{l:'contract', t:'BPO ICT'}, sn:'Delegated portfolio, risk and administration services must meet the new delegation oversight.' },
 { name:'Shorter settlement cycle (T+1)', ref:'CSDR amendment; ESMA target 11 October 2027', area:'mkt', date:'2027-10-11', st:'p', prov:'bank ins inv',
   sum:'Securities settle one business day after the trade, aligning with the US and UK.',
-  sup:{l:'contract', t:'INFRA SW'}, sn:'Post-trade, custody and operations platforms need to cut processing windows.' }
+  sup:{l:'contract', t:'INFRA SW'}, sn:'Post-trade, custody and operations platforms need to cut processing windows.' },
+/* ======== UK (suppliers only) ======== */
+{ reg:'uk', name:'Critical third parties regime', ref:'FSMA 2000 s.312L (inserted by FSMA 2023); PRA SS6/24; FCA PS24/16 and the Critical Third Parties sourcebook', area:'res', date:'2025-01-01', st:'a', prov:'',
+  sum:'HM Treasury can designate a provider as a critical third party to the financial sector. The PRA, FCA and Bank of England then set and enforce resilience requirements on it directly.',
+  sup:{l:'direct', t:'ICT SW BPO'}, sn:'A designated provider must meet the regulators\' fundamental rules on risk management, incident notification, testing and mapping of its services. Non-designated providers are reached through their customers\' contracts.', flag:'Which providers are designated is a separate Treasury decision' },
+{ reg:'uk', name:'PRA outsourcing and third-party risk management', ref:'PRA SS2/21', area:'res', date:'2022-03-31', st:'a', prov:'',
+  sum:'Expectations on governance, due diligence, contract content, audit rights, sub-outsourcing and exit planning for banks, insurers and PRA-designated investment firms.',
+  sup:{l:'contract', t:'ICT BPO SW'}, sn:'Audit, access and information rights, sub-outsourcing controls and exit assistance need to be in the outsourcing agreement.' },
+{ reg:'uk', name:'Operational resilience: impact tolerances', ref:'FCA PS21/3 and SYSC 15A; PRA PS6/21 and SS1/21', area:'res', date:'2025-03-31', st:'a', prov:'',
+  sum:'Firms identify their important business services, set impact tolerances and show they can stay within them. The transition period ended on 31 March 2025.',
+  sup:{l:'contract', t:'ICT SW BPO INFRA'}, sn:'Customers will ask suppliers to map their dependencies, take part in scenario testing and commit to recovery times that fit the customer\'s tolerances.' },
+{ reg:'uk', name:'Operational incident and third-party reporting', ref:'FCA CP24/28; PRA CP17/24 (proposals)', area:'res', date:'2027-01-01', est:true, st:'p', prov:'',
+  sum:'Proposed standard reporting of operational incidents and of material third-party arrangements to the FCA and PRA. Final rules and go-live date are to be confirmed.',
+  sup:{l:'contract', t:'ICT SW BPO'}, sn:'If adopted, suppliers will have to give customers incident facts quickly and in a usable form, and support the customer\'s third-party register.' },
+{ reg:'uk', name:'NIS Regulations 2018', ref:'Network and Information Systems Regulations 2018 (SI 2018/506)', area:'res', date:'2018-05-10', st:'a', prov:'',
+  sum:'The UK law that carries over the original EU NIS Directive. It sets security and incident reporting duties for operators of essential services and for relevant digital service providers. The UK has not adopted NIS2; the Cyber Security and Resilience Bill is the proposed update.',
+  sup:{l:'direct', t:'ICT'}, sn:'Cloud computing services, online marketplaces and online search engines are in scope in their own right, whatever sector their customers are in, and must manage security risks and report significant incidents to the ICO. Financial firms are regulated separately by the FCA and the Bank of England.' },
+{ reg:'uk', name:'Cyber Security and Resilience Bill', ref:'UK Parliament bill', area:'res', date:'2027-01-01', est:true, st:'p', prov:'',
+  sum:'Extends the UK NIS regime to managed service providers and data centres, widens incident reporting and gives regulators more powers. Passage and commencement dates are open.',
+  sup:{l:'direct', t:'ICT'}, sn:'Managed service providers and data centre operators would carry security duties and incident reporting obligations in their own right.' },
+{ reg:'uk', name:'UK GDPR and Data Protection Act 2018', ref:'Retained Regulation (EU) 2016/679; DPA 2018; amended by the Data (Use and Access) Act 2025', area:'dat', date:'2021-01-01', st:'a', prov:'',
+  sum:'The UK data protection regime after Brexit. The Data (Use and Access) Act 2025 amends it, including rules on automated decisions, international transfers and complaints, with provisions coming into force in stages.',
+  sup:{l:'direct', t:'ICT SW BPO DATA INFRA'}, sn:'Suppliers acting as processors have direct obligations. Transfers outside the UK need a lawful mechanism.', flag:'Amendments from the 2025 Act commence in stages' },
+{ reg:'uk', name:'Model risk management principles for banks', ref:'PRA SS1/23', area:'res', date:'2024-05-17', st:'a', prov:'',
+  sum:'Principles for governing, validating and monitoring models, including AI and machine learning models, for banks with internal model approval.',
+  sup:{l:'contract', t:'SW DATA'}, sn:'Vendors of models and scoring tools are asked for documentation, validation evidence and change notification so customers can meet the principles.' },
+{ reg:'uk', name:'Consumer Duty', ref:'FCA PS22/9; Principle 12 and PRIN 2A', area:'con', date:'2023-07-31', st:'a', prov:'',
+  sum:'Firms must deliver good outcomes for retail customers, including in products, price and value, consumer understanding and support.',
+  sup:{l:'contract', t:'SW BPO'}, sn:'Suppliers of customer journeys, communications and servicing are held to the firm\'s outcome testing and data requests.' },
+{ reg:'uk', name:'Sustainability disclosure and anti-greenwashing rule', ref:'FCA PS23/16 (ESG 4)', area:'esg', date:'2024-05-31', st:'a', prov:'',
+  sum:'Sustainability claims about products and services must be fair, clear and not misleading. Labels and naming rules follow for investment products.',
+  sup:{l:'contract', t:'DATA SW'}, sn:'Data and analytics providers are asked to evidence the sustainability data and methods a firm uses in its claims.' },
+{ reg:'uk', name:'Failure to prevent fraud offence', ref:'Economic Crime and Corporate Transparency Act 2023 s.199', area:'fin', date:'2025-09-01', st:'a', prov:'',
+  sum:'Large organisations can be criminally liable if an associated person commits fraud intending to benefit the organisation, unless they had reasonable prevention procedures.',
+  sup:{l:'direct', t:'ICT SW BPO DATA INFRA'}, sn:'Applies to a supplier directly if it meets the large organisation size tests. Customers will also look for anti-fraud controls in contracts.' },
+{ reg:'uk', name:'Money Laundering Regulations', ref:'SI 2017/692, as amended', area:'fin', date:'2017-06-26', st:'a', prov:'',
+  sum:'Customer due diligence, monitoring and reporting duties for regulated firms, including the use of third parties for due diligence.',
+  sup:{l:'contract', t:'BPO DATA'}, sn:'Providers of screening, onboarding and monitoring services work under the firm\'s responsibility and have to meet its standards and record-keeping.' },
+{ reg:'uk', name:'Payment Services Regulations', ref:'SI 2017/752', area:'pmt', date:'2018-01-13', st:'a', prov:'',
+  sum:'Authorisation, conduct, security and incident reporting rules for payment institutions and others offering payment services.',
+  sup:{l:'contract', t:'ICT INFRA'}, sn:'Operational and security risk management reaches payment platforms and infrastructure through outsourcing requirements.' },
+/* ======== Middle East (suppliers only) ======== */
+{ reg:'me', ctry:'AE', name:'UAE Personal Data Protection Law', ref:'Federal Decree-Law No. 45 of 2021', area:'dat', date:'2022-01-02', est:true, st:'a', prov:'',
+  sum:'The UAE federal data protection law. It sets rules on lawful processing, data subject rights, breach notification and transfers out of the UAE. Executive regulations are still awaited.',
+  sup:{l:'direct', t:'ICT SW BPO DATA INFRA'}, sn:'Processors have direct duties on security, records and breach notification. Free zones with their own regimes (DIFC, ADGM) are separate.', flag:'Executive regulations are still to come' },
+{ reg:'me', ctry:'AE', name:'DIFC Data Protection Law', ref:'DIFC Law No. 5 of 2020', area:'dat', date:'2020-07-01', st:'a', prov:'',
+  sum:'Data protection regime for entities in the Dubai International Financial Centre, including rules on transfers, high-risk processing and regulator notification.',
+  sup:{l:'direct', t:'ICT SW BPO DATA'}, sn:'Applies to suppliers established in the DIFC and to processors acting for DIFC firms. Transfers out of the DIFC need an approved basis.' },
+{ reg:'me', ctry:'AE', name:'ADGM Data Protection Regulations', ref:'ADGM Data Protection Regulations 2021', area:'dat', date:'2021-02-14', est:true, st:'a', prov:'',
+  sum:'Data protection regime for entities in the Abu Dhabi Global Market, aligned in many respects with the GDPR.',
+  sup:{l:'direct', t:'ICT SW BPO DATA'}, sn:'Applies to suppliers established in the ADGM and to processors acting for ADGM firms.' },
+{ reg:'me', ctry:'AE', name:'CBUAE outsourcing requirements for banks', ref:'Central Bank of the UAE outsourcing regulation and standards', area:'res', date:'2021-06-01', est:true, st:'a', prov:'',
+  sum:'Banks must assess, approve, monitor and be able to exit material outsourcing, and keep regulator access to the service provider.',
+  sup:{l:'contract', t:'ICT BPO SW'}, sn:'Contracts need regulator access and audit rights, confidentiality, sub-outsourcing controls and exit assistance. Local data and access conditions can apply.' },
+
+{ reg:'me', ctry:'SA', name:'Saudi Personal Data Protection Law', ref:'Royal Decree M/19 (2021), as amended; implementing regulations', area:'dat', date:'2024-09-14', st:'a', prov:'',
+  sum:'The national data protection law, with rules on consent, data subject rights, breach notification and transfers outside the Kingdom. Enforcement started on 14 September 2024.',
+  sup:{l:'direct', t:'ICT SW BPO DATA INFRA'}, sn:'Processors have direct duties. Transfers outside the Kingdom need a permitted ground and may need regulator approval.' },
+{ reg:'me', ctry:'SA', name:'SAMA Cyber Security Framework', ref:'Saudi Central Bank (SAMA) Cyber Security Framework', area:'res', date:'2017-05-01', est:true, st:'a', prov:'',
+  sum:'Cybersecurity governance, operations and third-party controls for banks, insurers and finance companies supervised by SAMA.',
+  sup:{l:'contract', t:'ICT SW BPO'}, sn:'Third-party controls are passed down in contracts, including security requirements, incident notification and assurance rights.' },
+{ reg:'me', ctry:'SA', name:'SAMA outsourcing rules', ref:'SAMA Rules on Outsourcing', area:'res', date:'2019-01-01', est:true, st:'a', prov:'',
+  sum:'Approval, due diligence, contract and exit requirements for outsourcing by SAMA-supervised firms, with special conditions for material and offshore arrangements.',
+  sup:{l:'contract', t:'ICT BPO SW'}, sn:'Contracts need audit and regulator access, data protection and location terms, and exit support.' },
+{ reg:'me', ctry:'SA', name:'NCA Essential Cybersecurity Controls', ref:'National Cybersecurity Authority, ECC-1:2018 and ECC-2:2024', area:'res', date:'2018-10-01', est:true, st:'a', prov:'',
+  sum:'Baseline cybersecurity controls for government bodies and critical national infrastructure organisations, including controls on third parties.',
+  sup:{l:'contract', t:'ICT SW BPO'}, sn:'In-scope organisations pass the controls on to their suppliers in contracts, including security requirements and assurance rights.' },
+{ reg:'me', ctry:'SA', name:'NCA Cloud Cybersecurity Controls', ref:'National Cybersecurity Authority, CCC-1:2020', area:'res', date:'2020-01-01', est:true, st:'a', prov:'',
+  sum:'Cybersecurity controls for cloud service providers and for the organisations that use their services, including data location requirements.',
+  sup:{l:'direct', t:'ICT'}, sn:'Cloud service providers serving in-scope organisations have to meet the controls themselves.' },
+{ reg:'me', ctry:'SA', name:'Cloud Computing Regulatory Framework', ref:'Communications, Space and Technology Commission (CST)', area:'dat', date:'2023-01-01', est:true, st:'a', prov:'',
+  sum:'Registration and conduct rules for cloud service providers, with data classification and hosting location requirements.',
+  sup:{l:'direct', t:'ICT'}, sn:'Providers serving Saudi customers fall under the framework in their own right, including its data classification and hosting conditions.' },
+
+{ reg:'me', ctry:'BH', name:'Bahrain Personal Data Protection Law', ref:'Law No. 30 of 2018', area:'dat', date:'2019-08-01', st:'a', prov:'',
+  sum:'Data protection law with consent, data subject rights, security and transfer rules, supervised by the Personal Data Protection Authority.',
+  sup:{l:'direct', t:'ICT SW BPO DATA INFRA'}, sn:'Processors have direct duties on security and on transfers outside Bahrain.' },
+{ reg:'me', ctry:'BH', name:'CBB outsourcing and cloud requirements', ref:'Central Bank of Bahrain Rulebook, operational risk management and outsourcing', area:'res', date:'2018-01-01', est:true, st:'a', prov:'',
+  sum:'Licensees need prior notice or approval for material outsourcing and for cloud use, with conditions on data, access and exit.',
+  sup:{l:'contract', t:'ICT BPO SW'}, sn:'Regulator access, data location, audit and exit terms have to be reflected in the contract.' },
+
+{ reg:'me', ctry:'QA', name:'Qatar Personal Data Privacy Protection Law', ref:'Law No. 13 of 2016', area:'dat', date:'2017-01-01', est:true, st:'a', prov:'',
+  sum:'Data protection law with consent and purpose rules, data subject rights, security duties and breach notification.',
+  sup:{l:'direct', t:'ICT SW BPO DATA INFRA'}, sn:'Processors must follow the controller\'s instructions and meet the security duties in the law.' },
+{ reg:'me', ctry:'QA', name:'QCB outsourcing and technology risk requirements', ref:'Qatar Central Bank regulations and instructions for banks', area:'res', date:'2021-01-01', est:true, st:'a', prov:'',
+  sum:'Banks must manage technology, cyber and outsourcing risk, with central bank approval or notice for material arrangements.',
+  sup:{l:'contract', t:'ICT BPO SW'}, sn:'Contracts need regulator access, security and continuity terms, and exit support.' },
+
+{ reg:'me', ctry:'OM', name:'Oman Personal Data Protection Law', ref:'Royal Decree 6/2022 and executive regulations', area:'dat', date:'2023-02-13', est:true, st:'a', prov:'',
+  sum:'National data protection law with consent, data subject rights, security, breach notification and cross-border transfer rules.',
+  sup:{l:'direct', t:'ICT SW BPO DATA INFRA'}, sn:'Processors have direct duties on security and on transfers outside Oman.' },
+
+{ reg:'me', ctry:'KW', name:'Kuwait data privacy protection regulation', ref:'Communications and Information Technology Regulatory Authority (CITRA)', area:'dat', date:'2021-01-01', est:true, st:'a', prov:'',
+  sum:'Data privacy rules for providers of communications and cloud services, covering consent, security, breach notification and data transfers.',
+  sup:{l:'direct', t:'ICT'}, sn:'Applies to providers of cloud and similar services in their own right.' },
+{ reg:'me', ctry:'KW', name:'CBK cyber security and outsourcing instructions', ref:'Central Bank of Kuwait instructions to banks', area:'res', date:'2017-01-01', est:true, st:'a', prov:'',
+  sum:'Cyber security and outsourcing expectations for banks, with central bank approval for material outsourcing.',
+  sup:{l:'contract', t:'ICT BPO SW'}, sn:'Security, audit, regulator access and exit terms have to be set in the contract.' },
+
+/* ======== Africa (suppliers only) ======== */
+{ reg:'af', ctry:'ZA', name:'Protection of Personal Information Act (POPIA)', ref:'Act 4 of 2013', area:'dat', date:'2021-07-01', st:'a', prov:'',
+  sum:'South Africa\'s data protection law. It sets conditions for lawful processing, security safeguards, breach notification and transfers out of the country. The grace period ended on 1 July 2021.',
+  sup:{l:'direct', t:'ICT SW BPO DATA INFRA'}, sn:'Operators (processors) must process only on the responsible party\'s instructions and keep security safeguards. A written contract is required.' },
+{ reg:'af', ctry:'ZA', name:'Joint Standard on cybersecurity and cyber resilience', ref:'Prudential Authority and FSCA Joint Standard 1 of 2023', area:'res', date:'2024-06-01', est:true, st:'a', prov:'',
+  sum:'Cybersecurity governance, controls, incident handling and third-party risk requirements for financial institutions supervised by the PA and FSCA.',
+  sup:{l:'contract', t:'ICT SW BPO'}, sn:'Third-party arrangements need security terms, incident notification and the right to assurance.' },
+{ reg:'af', ctry:'ZA', name:'Joint Standard on IT governance and risk management', ref:'Prudential Authority and FSCA Joint Standard 2 of 2024', area:'res', date:'2025-01-01', est:true, st:'a', prov:'',
+  sum:'Requirements on IT governance, risk management, resilience and the use of third-party IT services for financial institutions.',
+  sup:{l:'contract', t:'ICT SW BPO'}, sn:'Contracts with IT service providers need service levels, continuity, audit access and exit terms.' },
+{ reg:'af', ctry:'ZA', name:'Financial Intelligence Centre Act (FICA)', ref:'Act 38 of 2001, as amended', area:'fin', date:'2017-10-02', est:true, st:'a', prov:'',
+  sum:'Customer due diligence, record-keeping and reporting duties for accountable institutions, using a risk-based approach.',
+  sup:{l:'contract', t:'BPO DATA'}, sn:'Onboarding and screening providers work under the institution\'s responsibility and must support its record-keeping and reporting.' },
+
+{ reg:'af', ctry:'NG', name:'Nigeria Data Protection Act', ref:'Nigeria Data Protection Act 2023; NDPC General Application and Implementation Directive (GAID)', area:'dat', date:'2023-06-12', st:'a', prov:'',
+  sum:'Nigeria\'s data protection law, supervised by the Nigeria Data Protection Commission. It covers lawful processing, data subject rights, security, breach notification and cross-border transfers.',
+  sup:{l:'direct', t:'ICT SW BPO DATA INFRA'}, sn:'Data processors have direct duties, including a written contract with the controller. Transfers abroad need an adequacy finding or a safeguard.' },
+{ reg:'af', ctry:'NG', name:'CBN risk-based cybersecurity framework', ref:'Central Bank of Nigeria framework for deposit money banks and payment service providers', area:'res', date:'2024-06-01', est:true, st:'a', prov:'',
+  sum:'Cybersecurity governance, controls, incident reporting and third-party risk requirements for banks and payment service providers.',
+  sup:{l:'contract', t:'ICT SW BPO'}, sn:'Third-party security requirements, incident reporting and assurance rights are passed down in contracts.' },
+
+{ reg:'af', ctry:'KE', name:'Kenya Data Protection Act', ref:'Data Protection Act, 2019', area:'dat', date:'2019-11-25', st:'a', prov:'',
+  sum:'Kenya\'s data protection law, supervised by the Office of the Data Protection Commissioner. It covers registration, lawful processing, breach notification and transfers out of Kenya.',
+  sup:{l:'direct', t:'ICT SW BPO DATA INFRA'}, sn:'Data processors must register where required and meet security and breach duties. Some data may have to be processed in Kenya.' },
+{ reg:'af', ctry:'KE', name:'CBK cybersecurity and outsourcing guidance', ref:'Central Bank of Kenya guidance to banks', area:'res', date:'2017-01-01', est:true, st:'a', prov:'',
+  sum:'Guidance on cybersecurity governance and outsourcing for institutions supervised by the Central Bank of Kenya.',
+  sup:{l:'contract', t:'ICT BPO SW'}, sn:'Contracts need security, incident notification, regulator access and exit terms.' },
+
+{ reg:'af', ctry:'EG', name:'Egypt Personal Data Protection Law', ref:'Law No. 151 of 2020', area:'dat', date:'2020-10-15', est:true, st:'a', prov:'',
+  sum:'Egypt\'s data protection law with rules on consent, data subject rights, security, breach notification and cross-border transfers. Licensing and some obligations depend on executive regulations.',
+  sup:{l:'direct', t:'ICT SW BPO DATA INFRA'}, sn:'Processors have direct duties. Cross-border transfers can need a licence from the Data Protection Centre.', flag:'Executive regulations and licensing steps are still being implemented' },
+{ reg:'af', ctry:'EG', name:'CBE cybersecurity and outsourcing instructions', ref:'Central Bank of Egypt instructions to banks', area:'res', date:'2020-09-15', est:true, st:'a', prov:'',
+  sum:'Cybersecurity, information security and outsourcing expectations for banks supervised by the Central Bank of Egypt.',
+  sup:{l:'contract', t:'ICT BPO SW'}, sn:'Contracts need security, regulator access, continuity and exit terms. Data may need to stay in Egypt.' },
+
+{ reg:'af', ctry:'MA', name:'Morocco cybersecurity law', ref:'Law No. 05-20 on cybersecurity', area:'res', date:'2020-07-29', est:true, st:'a', prov:'',
+  sum:'Security rules for State bodies, operators of critical infrastructure and digital service providers, with incident notification to the national cybersecurity authority.',
+  sup:{l:'direct', t:'ICT'}, sn:'Cloud, hosting and other digital service providers are in scope in their own right.' },
+{ reg:'af', ctry:'MA', name:'Bank Al-Maghrib outsourcing and IT risk directives', ref:'Bank Al-Maghrib directives to credit institutions', area:'res', date:'2020-01-01', est:true, st:'a', prov:'',
+  sum:'Credit institutions must govern outsourcing and information system risk, with central bank notice for material arrangements.',
+  sup:{l:'contract', t:'ICT BPO SW'}, sn:'Contracts need security, audit and regulator access, continuity and exit terms.' }
 ];
 
 /* ---------- derived fields ---------- */
@@ -399,15 +566,15 @@ REGS.forEach((r, i) => {
   r.status = r.st === 'p' ? 'prop' : (r.dt <= TODAY ? 'apply' : 'sched');
   r.who = r.prov ? r.prov.split(' ') : [];
   r.types = r.sup ? r.sup.t.split(' ') : [];
+  r.reg ||= 'eu';
+  r.countries = r.ctry ? r.ctry.split(' ') : [];
 });
 const fmtDate = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', year:'numeric'});
 const dateText = r => r.est ? `${r.year} (est.)` : fmtDate.format(r.dt);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-const DATASETS = {
-  providers: REGS.filter(r => r.who.length),
-  suppliers: REGS.filter(r => r.sup)
-};
+const DATASETS = { providers: REGS.filter(r => r.reg === 'eu' && r.who.length) };
+REGIONS.forEach(g => { DATASETS['sup-' + g.key] = REGS.filter(r => r.reg === g.key && r.sup); });
 
 /* ---------- tooltip ---------- */
 const tip = document.getElementById('tip');
@@ -423,8 +590,10 @@ const hideTip = () => tip.classList.remove('on');
 function mount(key) {
   const root = document.querySelector(`[data-mount="${key}"]`);
   const data = DATASETS[key];
-  const isSup = key === 'suppliers';
-  const S = { area:'', year:'', status:'', who:'', lvl:'', q:'', sort:'smart', open:new Set() };
+  const isSup = key.startsWith('sup-');
+  const region = isSup ? REGION[key.slice(4)] : null;
+  const countries = region && region.countries;
+  const S = { area:'', year:'', status:'', who:'', lvl:'', ctry:'', q:'', sort:'smart', open:new Set() };
 
   const nowPos = (TODAY.getFullYear() - YEARS[0] + (TODAY.getMonth() + TODAY.getDate() / 31) / 12) / YEARS.length;
 
@@ -457,7 +626,8 @@ function mount(key) {
     <select data-f="status" aria-label="Status"><option value="">Any status</option>${Object.entries(STATUS).map(e => opt(e[0], e[1])).join('')}</select>
     ${isSup
       ? `<select data-f="who" aria-label="Supplier type"><option value="">All supplier types</option>${Object.entries(STYPE).map(e => opt(e[0], e[1])).join('')}</select>
-         <select data-f="lvl" aria-label="How the rule reaches suppliers"><option value="">Direct or via contract</option>${opt('direct','Binds directly')}${opt('contract','Via contract')}</select>`
+         <select data-f="lvl" aria-label="How the rule reaches suppliers"><option value="">Direct or via contract</option>${opt('direct','Binds directly')}${opt('contract','Via contract')}</select>
+         ${countries ? `<select data-f="ctry" aria-label="Country"><option value="">All countries</option>${Object.entries(countries).map(e => opt(e[0], e[1])).join('')}</select>` : ''}`
       : `<select data-f="who" aria-label="Provider type"><option value="">All provider types</option>${Object.entries(WHO).map(e => opt(e[0], e[1])).join('')}</select>`}
     <input type="search" data-f="q" placeholder="Search name or legal reference" aria-label="Search">
     <button type="button" class="reset" data-reset>Clear filters</button>`;
@@ -466,7 +636,7 @@ function mount(key) {
     el.addEventListener('input', () => { S[el.dataset.f] = el.value; render(); });
   });
   $('[data-reset]').addEventListener('click', () => {
-    Object.assign(S, { area:'', year:'', status:'', who:'', lvl:'', q:'' }); syncControls(); render();
+    Object.assign(S, { area:'', year:'', status:'', who:'', lvl:'', ctry:'', q:'' }); syncControls(); render();
   });
   function syncControls() {
     root.querySelectorAll('[data-f]').forEach(el => { el.value = S[el.dataset.f]; });
@@ -477,6 +647,7 @@ function mount(key) {
     if (S.status && r.status !== S.status) return false;
     if (S.who && !(isSup ? r.types : r.who).includes(S.who)) return false;
     if (S.lvl && r.sup.l !== S.lvl) return false;
+    if (S.ctry && !r.countries.includes(S.ctry)) return false;
     if (S.q) {
       const q = S.q.toLowerCase();
       if (!(r.name + ' ' + r.ref + ' ' + r.sum).toLowerCase().includes(q)) return false;
@@ -489,18 +660,19 @@ function mount(key) {
     renderKpis();
     renderFig(base);
     renderTable(base);
-    $('[data-reset]').disabled = !(S.area || S.year || S.status || S.who || S.lvl || S.q);
+    $('[data-reset]').disabled = !(S.area || S.year || S.status || S.who || S.lvl || S.ctry || S.q);
   }
 
   function renderKpis() {
     const n = data.length;
+    const nAreas = new Set(data.map(r => r.area)).size;
     const c = s => data.filter(r => r.status === s).length;
     let tiles;
     if (isSup) {
       const direct = data.filter(r => r.sup.l === 'direct').length;
       const nextR = data.filter(r => r.status === 'sched').sort((a, b) => a.dt - b.dt)[0];
       tiles = [
-        [n, 'Rules that reach suppliers', 'Across 8 areas'],
+        [n, 'Rules that reach suppliers', `Across ${nAreas} areas`],
         [direct, 'Bind suppliers directly', 'Supplier is in scope itself'],
         [n - direct, 'Reach suppliers via contract', 'Passed on by the customer'],
         [c('sched') + c('prop'), 'Scheduled or proposed', nextR ? `Next: ${nextR.name}, ${dateText(nextR)}` : '']
@@ -508,7 +680,7 @@ function mount(key) {
     } else {
       const nextR = data.filter(r => r.status === 'sched').sort((a, b) => a.dt - b.dt)[0];
       tiles = [
-        [n, 'Rules in scope', 'Across 8 areas'],
+        [n, 'Rules in scope', `Across ${nAreas} areas`],
         [c('apply'), 'Already applying', 'Start date has passed'],
         [c('sched'), 'Scheduled', nextR ? `Next: ${nextR.name}, ${dateText(nextR)}` : ''],
         [c('prop'), 'Proposed', 'Still being negotiated']
@@ -613,10 +785,11 @@ function mount(key) {
     }
     const whoChips = r => r.who.length === 5 ? '<span class="chip">All provider types</span>' : r.who.map(w => `<span class="chip" title="${esc(WHO[w])}">${WHO_SHORT[w]}</span>`).join('');
     const supCell = r => `<div class="lvl"><i class="mk${r.sup.l === 'contract' ? ' hollow' : ''}"></i>${r.sup.l === 'direct' ? 'Binds directly' : 'Via contract'}</div>${r.types.map(t => `<span class="chip">${esc(STYPE[t])}</span>`).join('')}`;
-    const cols = isSup ? 5 : 5;
+    const cols = countries ? 6 : 5;
+    const ctryCell = r => r.countries.map(c => `<span class="chip">${esc(countries[c])}</span>`).join('');
     $('[data-table]').innerHTML = `<table>
       <thead><tr>
-        <th scope="col">Regulation</th><th scope="col">Area</th>
+        <th scope="col">Regulation</th>${countries ? '<th scope="col">Country</th>' : ''}<th scope="col">Area</th>
         <th scope="col"><button type="button" data-sort aria-label="Change sort order. Currently ${sortLabel}">${sortLabel} <span aria-hidden="true">&#8693;</span></button></th>
         <th scope="col">Status</th><th scope="col">${isSup ? 'How it reaches suppliers' : 'Applies to'}</th>
       </tr></thead><tbody>
@@ -624,11 +797,12 @@ function mount(key) {
         const open = S.open.has(r.id);
         return `<tr class="main">
           <td class="name"><button type="button" class="tg" data-tg="${r.id}" aria-expanded="${open}"><span>${esc(r.name)}</span></button><div class="ref">${esc(r.ref)}</div></td>
+          ${countries ? `<td>${ctryCell(r)}</td>` : ''}
           <td class="areatag">${esc(AREA[r.area])}</td>
           <td class="date">${esc(dateText(r))}${r.flag ? `<div><span class="chip warn" title="${esc(r.flag)}">Date may change</span></div>` : ''}</td>
           <td><span class="st ${r.status}"><i></i>${STATUS[r.status]}</span></td>
           <td>${isSup ? supCell(r) : whoChips(r)}</td>
-        </tr>${open ? `<tr class="detail"><td colspan="${cols}"><p>${esc(r.sum)}</p>${isSup ? `<p><b>For suppliers:</b> ${esc(r.sn)}</p>` : ''}${r.flag ? `<p><b>Note:</b> ${esc(r.flag)}.</p>` : ''}${!isSup && r.sup ? `<p><b>Also reaches suppliers</b> ${r.sup.l === 'direct' ? 'directly' : 'through contract'}. See the suppliers section.</p>` : ''}</td></tr>` : ''}`;
+        </tr>${open ? `<tr class="detail"><td colspan="${cols}"><p>${esc(r.sum)}</p>${isSup ? `<p><b>For suppliers:</b> ${esc(r.sn)}</p>` : ''}${(r.pts || []).map(x => `<p><b>${esc(x[0])}:</b> ${esc(x[1])}</p>`).join('')}${r.flag ? `<p><b>Note:</b> ${esc(r.flag)}.</p>` : ''}${!isSup && r.sup ? `<p><b>Also reaches suppliers</b> ${r.sup.l === 'direct' ? 'directly' : 'through contract'}. See the EU supplier tab.</p>` : ''}</td></tr>` : ''}`;
       }).join('')}
       </tbody></table>`;
   }
@@ -641,10 +815,42 @@ function mount(key) {
   render();
 }
 
-mount('providers');
-mount('suppliers');
-document.getElementById('n-providers').textContent = DATASETS.providers.length;
-document.getElementById('n-suppliers').textContent = DATASETS.suppliers.length;
+/* generate supplier panels, one per region */
+const mainEl = document.querySelector('main'), aboutEl = document.getElementById('about');
+REGIONS.forEach(g => {
+  const sec = document.createElement('section');
+  sec.className = 'part'; sec.id = 'sup-' + g.key; sec.hidden = true;
+  sec.setAttribute('data-panel', ''); sec.setAttribute('aria-labelledby', 'h-sup-' + g.key);
+  sec.innerHTML = `<div class="part-head"><h2 id="h-sup-${g.key}">${esc(g.head)}</h2><p>${esc(g.blurb)}</p></div><div data-mount="sup-${g.key}"></div>`;
+  mainEl.insertBefore(sec, aboutEl);
+});
+Object.keys(DATASETS).forEach(k => {
+  mount(k);
+  const n = DATASETS[k].length;
+  document.getElementById('n-' + k).textContent = n;
+  const link = document.querySelector(`[data-tab="${k}"]`);
+  link.setAttribute('aria-label', k === 'providers' ? `Providers (EU), ${n} rules` : `Suppliers: ${REGION[k.slice(4)].label}, ${n} rules`);
+});
+
+/* tabs: one panel at a time, driven by the URL hash */
+const tabs = [...document.querySelectorAll('[data-tab]')];
+const panels = [...document.querySelectorAll('[data-panel]')];
+function showTab(id) {
+  if (id === 'suppliers') id = 'sup-eu';
+  if (!panels.some(p => p.id === id)) id = 'providers';
+  panels.forEach(p => { p.hidden = p.id !== id; });
+  tabs.forEach(t => { const on = t.dataset.tab === id; t.classList.toggle('on', on); on ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current'); });
+  const g = REGION[id.startsWith('sup-') ? id.slice(4) : 'eu'];
+  aboutEl.innerHTML = g.note.map(t => `<p>${t}</p>`).join('');
+}
+window.addEventListener('hashchange', () => { showTab(location.hash.slice(1)); window.scrollTo(0, 0); });
+/* a tab click changes the hash instead of jumping to the panel; hashchange then shows it and returns to the top */
+tabs.forEach(t => t.addEventListener('click', e => {
+  e.preventDefault();
+  if (location.hash.slice(1) === t.dataset.tab) { showTab(t.dataset.tab); window.scrollTo(0, 0); }
+  else location.hash = t.dataset.tab;
+}));
+showTab(location.hash.slice(1));
 
 /* theme toggle */
 const themeBtn = document.getElementById('theme');
@@ -652,13 +858,6 @@ const isDark = () => document.documentElement.dataset.theme ? document.documentE
 const setLabel = () => { themeBtn.textContent = isDark() ? 'Light' : 'Dark'; };
 themeBtn.addEventListener('click', () => { document.documentElement.dataset.theme = isDark() ? 'light' : 'dark'; setLabel(); });
 setLabel();
-
-/* active tab follows scroll */
-const tabs = [...document.querySelectorAll('[data-tab]')];
-const io = new IntersectionObserver(es => es.forEach(en => {
-  if (en.isIntersecting) tabs.forEach(t => t.classList.toggle('on', t.dataset.tab === en.target.id));
-}), { rootMargin:'-40% 0px -55% 0px' });
-document.querySelectorAll('section.part').forEach(s => io.observe(s));
 </script>
 </body>
 </html>
